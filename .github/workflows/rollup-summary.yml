@@ -1,0 +1,93 @@
+name: Weekly and Monthly Summary
+
+# Build a weekly or monthly summary BY HAND: a preview, a catch-up after a
+# missed Sunday or month end, or a rebuild. The scheduled weekly (Sunday
+# night) and monthly (last day of the month) summaries do NOT run from here;
+# they are extra steps at the end of the nightly "Daily Work Summary" job, so
+# they cost no extra scheduled starts and always include that night's day.
+#
+# It adds up the daily archive in summaries/ and writes rollups/. With
+# send_email off (the default) it only saves the file.
+
+on:
+  workflow_dispatch:
+    inputs:
+      period:
+        description: 'Which summary'
+        type: choice
+        options: [weekly, monthly]
+        default: weekly
+      end_date:
+        description: 'Last day covered, YYYY-MM-DD (blank = the last complete week or month)'
+        required: false
+      send_email:
+        description: 'Email it as well as saving it'
+        type: boolean
+        default: false
+      force:
+        description: 'Rebuild even if that summary is already saved'
+        type: boolean
+        default: false
+
+concurrency:
+  group: daily-work-summary
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  rollup:
+    runs-on: ubuntu-latest
+    env:
+      FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref }}
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Build the summary
+        id: rollup
+        env:
+          PAT_GITHUB: ${{ secrets.PAT_GITHUB }}
+          EMAIL_TIMEZONE: ${{ vars.EMAIL_TIMEZONE }}
+          ROLLUP_PERIOD: ${{ github.event.inputs.period }}
+          ROLLUP_END_DATE: ${{ github.event.inputs.end_date }}
+          ROLLUP_SEND_EMAIL: ${{ github.event.inputs.send_email }}
+          ROLLUP_FORCE: ${{ github.event.inputs.force }}
+        run: python .github/scripts/rollup_summary.py
+
+      - name: Commit the summary
+        if: steps.rollup.outputs.wrote == 'true'
+        run: |
+          git config user.name "Daily Summary Bot"
+          git config user.email "daily-summary@users.noreply.github.com"
+          git add rollups/
+          git diff --cached --quiet || git commit -m "Add ${{ github.event.inputs.period }} summary (manual run)"
+          git push
+
+      - name: Send email
+        if: >-
+          steps.rollup.outputs.send_email == 'true' &&
+          (steps.rollup.outputs.weekly_file != '' || steps.rollup.outputs.monthly_file != '')
+        uses: dawidd6/action-send-mail@v3
+        with:
+          server_address: smtp.gmail.com
+          server_port: 465
+          secure: true
+          username: ${{ secrets.EMAIL_USERNAME }}
+          password: ${{ secrets.EMAIL_PASSWORD }}
+          subject: ${{ steps.rollup.outputs.weekly_subject }}${{ steps.rollup.outputs.monthly_subject }}
+          to: kerry@zero2webmaster.com
+          from: ${{ secrets.EMAIL_USERNAME }}
+          html_body: file://${{ steps.rollup.outputs.weekly_file }}${{ steps.rollup.outputs.monthly_file }}

@@ -1,5 +1,5 @@
 <!-- capabilities-inventory v1 -->
-**Checked against:** v2.2.0 · 2026-11-25
+**Checked against:** v2.3.0 · 2026-12-10
 
 # What Daily Work Summary does
 
@@ -25,6 +25,8 @@ Status words: **live** (running now), **built, off** (in the code, not switched 
 - **Skill Vault headline.** The email opens with how many skills were created and improved that day and the running total, with an "as of" date when the stats are old (`SKILL_VAULT_TALLY` turns it off). Live. [code](../.github/scripts/generate_summary.py)
 - **Dated by the day the work happened.** A summary is labelled with the day it covers, even when GitHub runs the job after midnight. Live. [code](../.github/scripts/generate_summary.py)
 - **Never sent twice.** If tonight's summary is already saved, later runs the same night stop without sending again. Live. [code](../.github/scripts/generate_summary.py)
+- **Weekly summary email.** On Sunday nights, after the daily email, a second email adds up Monday to Sunday: total commits, how many repos got commits, how many skills were created (named) and improved, the busiest day, and a table of every repo with a commit, most commits first (set `WEEKLY_SUMMARY` to `false` to turn it off). Live. [code](../.github/scripts/rollup_summary.py)
+- **Monthly summary email.** The same summary for the whole month, sent on the night of the month's last day (set `MONTHLY_SUMMARY` to `false` to turn it off). Live. [code](../.github/scripts/rollup_summary.py)
 - **Large, readable text.** The email body uses 18px text. Live. [code](../.github/scripts/generate_summary.py)
 - **Settings link in every email.** The footer links to instructions for changing the send time and time zone. Live. [code](../.github/scripts/generate_summary.py)
 
@@ -37,6 +39,7 @@ Status words: **live** (running now), **built, off** (in the code, not switched 
 - **Discord delivery.** Posts the summary to a Discord channel (`DISCORD_WEBHOOK_URL`). Built, off: no Discord channel is connected for Kerry. [code](../.github/scripts/webhook_client.py)
 - **Reads every repo the owner can see.** One GitHub token (`PAT_GITHUB`) covers personal and organization repos. Live. [code](../.github/scripts/generate_summary.py)
 - **Run it now button.** The "Daily Work Summary" workflow can be started by hand from GitHub, skipping the time check. Live. [code](../.github/workflows/daily-summary.yml)
+- **Weekly or monthly summary by hand.** The "Weekly and Monthly Summary" workflow builds either summary for any week or month (`ROLLUP_PERIOD`, `ROLLUP_END_DATE`), saves it, and emails it only if asked (`ROLLUP_SEND_EMAIL`; `ROLLUP_FORCE` rebuilds one already saved). Live. [code](../.github/workflows/rollup-summary.yml)
 - **Rebuild past days.** The "Backfill Summaries" workflow rewrites the archive for a date range (`BACKFILL_DATE` per day) without sending anything. Live. [code](../.github/workflows/backfill-summaries.yml)
 
 ## Keeping it reliable
@@ -48,6 +51,7 @@ Status words: **live** (running now), **built, off** (in the code, not switched 
 ## For other apps
 
 - **Daily archive on GitHub.** Every summary is saved as `summaries/daily-summary-YYYY-MM-DD.md`, stamped with the day it covers. The command center (agents.z2w.us) reads these. Live. [code](../.github/scripts/generate_summary.py)
+- **Weekly and monthly archive.** Each weekly and monthly summary is saved as `rollups/weekly-summary-YYYY-MM-DD.md` (named for its Sunday) or `rollups/monthly-summary-YYYY-MM.md`, kept out of `summaries/` so the command center sees only daily files. Live. [code](../.github/scripts/rollup_summary.py)
 - **Monthly portfolio size report.** On the 1st of each month the "Portfolio Stats" workflow measures every repo's lines of code, documentation and data, and saves `stats/portfolio-YYYY-MM.json` in the coordination repo for agents.z2w.us/portfolio (`STATS_MONTH` overrides the month, `PORTFOLIO_STATS_OUTPUT` sets the file path). Live. [code](../.github/scripts/portfolio_stats.py)
 
 ## Retired or paused

@@ -1,6 +1,6 @@
 # Handoff — Daily Work Summary
 
-**Last session:** 2026-12-10 | **Version:** 2.2.1
+**Last session:** 2026-12-10 | **Version:** 2.3.0
 
 ## What this project is
 
@@ -11,6 +11,12 @@ orchestration → deterministic Python in `.github/scripts/`. Delivery: email
 guards against silent outages. A separate monthly **Portfolio Stats** workflow
 writes `stats/portfolio-YYYY-MM.json` into the `z2w-agent-coordination` repo for
 https://agents.z2w.us/portfolio
+
+## 2026-12-10 (v2.3.0, Kerry's Mac): weekly and monthly summaries
+
+- Sunday night: weekly email (Mon–Sun). Last day of the month: monthly email. Built from `summaries/` by `.github/scripts/rollup_summary.py`, run as extra steps at the end of the nightly job; saved in `rollups/`. Manual workflow: "Weekly and Monthly Summary". SOP: directive Step 7.
+- First real ones: Sun 2026-12-13 (weekly), Thu 2026-12-31 (monthly). Check they arrived.
+- Kerry set the `PAT_GITHUB` token's expiry to 2027-12-10.
 
 ## 2026-12-10 (v2.2.1, Kerry's Mac): verification only, no code change
 
@@ -24,7 +30,7 @@ https://agents.z2w.us/portfolio
 
 Nothing urgent. The core is stable; every remaining item is optional or waits on Kerry:
 
-1. **Post-Core Improvements** in ROADMAP (repo-pattern filters, commit impact, weekly/monthly rollups, editor widget). None requested by Kerry yet; ask before building.
+1. **Post-Core Improvements** in ROADMAP (repo-pattern filters, commit impact, editor widget). Weekly/monthly rollups done in v2.3.0. None requested by Kerry yet; ask before building.
 2. Slack and Discord delivery are built but never tested live (needs webhook secrets set and `DELIVERY_METHOD` changed).
 3. Session-metrics hook is OFF at Kerry's request (2026-09-23). Do not re-add it.
 4. **If a cloud session ships a version**, the next laptop session pushes its tag: `git tag -a vX.Y.Z COMMIT -m "vX.Y.Z" && git push origin vX.Y.Z`

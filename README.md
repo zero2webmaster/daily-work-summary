@@ -1,6 +1,6 @@
 # Daily Work Summary
 
-**Version:** 2.2.1
+**Version:** 2.3.0
 
 Automated daily email summaries of your GitHub development work across all repositories. Runs via GitHub Actions — no server required.
 
@@ -122,6 +122,14 @@ Rolled-up repos still count toward the headline totals.
 | Disable entirely | `0` (also accepts `none` / `off` / `false`) |
 
 ---
+
+## Weekly and monthly summaries
+
+On **Sunday night** a second email adds up the week (Monday to Sunday), and on the **last day of each month** another adds up the month. Each shows total commits, how many repos got commits, how many Skill Vault skills were created (by name) and improved, the busiest day, and a table of every repo with a commit, most commits first.
+
+They are built from the daily archive in `summaries/` by the same nightly job, right after the daily email, so they cost no extra scheduled runs. They are saved in `rollups/`. Set the Action variable `WEEKLY_SUMMARY` or `MONTHLY_SUMMARY` to `false` to turn one off.
+
+To build one by hand (a preview, or a week that was missed), run **Actions → Weekly and Monthly Summary → Run workflow**. Leave the date blank for the last complete week or month, and tick "Email it" if you want it sent as well as saved.
 
 ## Portfolio stats (optional, monthly)
 
@@ -474,4 +482,4 @@ Contributions welcome. Open an issue or PR at [github.com/zero2webmaster/daily-w
 
 *Created by [Dr. Kerry Kriger](https://zero2webmaster.com/kerry-kriger) · [Zero2Webmaster](https://zero2webmaster.com/)*
 
-*Version: 2.2.1 | Last Updated: 2026-12-10*
+*Version: 2.3.0 | Last Updated: 2026-12-10*

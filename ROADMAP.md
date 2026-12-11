@@ -438,7 +438,7 @@ python3 execution/test_workflow.py        # 11/11
 
 - [ ] Filter by repo patterns (WordPress vs AI projects)
 - [ ] Commit impact analysis (lines changed, files touched)
-- [ ] Weekly/monthly rollup summaries
+- [x] Weekly/monthly rollup summaries (v2.3.0, 2026-12-10: Sunday-night weekly, last-day-of-month monthly; Kerry asked for it)
 - [ ] VS Code/Cursor integration (sidebar widget)
 
 ---

@@ -1,6 +1,6 @@
 # Directive: Generate Daily Work Summary
 
-**Version:** 2.2.0
+**Version:** 2.3.0
 **Last Updated:** 2026-11-16
 **Owner:** Kerry Kriger
 
@@ -179,12 +179,22 @@ Based on `DELIVERY_METHOD` variable (comma-separated list, e.g. `email,slack`):
 - **Safe before setup:** if `UPTIME_KUMA_PUSH_URL` is unset, the step no-ops (`exit 0`) — ships dark until Kerry creates the Push monitor and adds the secret.
 - **Setup (one-time):** Uptime Kuma → add a **Push** monitor (heartbeat interval ~36h to tolerate GitHub's fire-time drift while still catching a missed day) → copy its push URL → save as repo secret `UPTIME_KUMA_PUSH_URL`. The job appends `?status=up&msg=daily-summary-<date>` to the base `…/api/push/<token>` URL.
 
+### Step 7: Weekly and monthly summaries — added v2.3.0
+- Kerry, 2026-12-10: weekly on Sunday night, monthly on the last day of the month; how many repos got commits, total commits, skills created and improved, and every repo with a commit, most commits first.
+- **Runs as extra steps at the end of the nightly job** (after the email, commit and heartbeat), with `ROLLUP_PERIOD=auto` and `ROLLUP_END_DATE` = the covered day (`steps.summary.outputs.local_date`). A Sunday adds the weekly summary (Mon–Sun), the month's last day adds the monthly one (1st–last); both on the same night when a month ends on a Sunday. Other nights print "nothing due". **Do not give it its own cron:** each scheduled start bills an Actions minute (v2.2.0), cron cannot say "last day of the month", and running here guarantees that night's daily file exists.
+- **Source = the daily archive** in `summaries/`, parsed by `.github/scripts/rollup_summary.py`: `<h3>repo (N commits)</h3>` sections, the collapsed `**repo:** N coordination commits` line, and names in "Across N repos" rollups (one commit each). Each file's headline ("97 commits across 22 repos") checks the parse; a mismatch is flagged in red in the email. **If you change how the daily HTML renders a repo, update `_TOKEN_RE` in the same commit**; `execution/test_period_summary.py` parses every real archive file and fails on any mismatch.
+- **Skills** come from `stats/skill-vault.json` in the coordination repo: `skill_created_on` in the period = created (named in the email); `skill_last_touch` in the period and not new = improved, one per skill. Summing the daily "N improved" would count a skill edited on three days three times. If the stats are newer than the period (a manual run for an old week) the improved count is shown as "at least N"; if older, "(Vault stats as of …)".
+- **Files:** `rollups/weekly-summary-<Sunday>.md`, `rollups/monthly-summary-YYYY-MM.md`, stamped `<!-- work-rollup/v1 period=… covers=start..end -->`. A stamped file is never rebuilt or resent unless `ROLLUP_FORCE=true`. Kept out of `summaries/` because the command center lists that folder.
+- **Settings:** `WEEKLY_SUMMARY=false` / `MONTHLY_SUMMARY=false` (Action variables) turn either off. Emails follow `DELIVERY_METHOD` (email only; Slack/Discord are not sent the rollups).
+- **By hand:** the "Weekly and Monthly Summary" workflow (`rollup-summary.yml`): choose weekly or monthly, an optional end date (blank = last complete week or month), and whether to email it. Shares the `daily-work-summary` concurrency group.
+
 ## Outputs
 
 | Output | Location | Format |
 |--------|----------|--------|
 | Email | kerry@zero2webmaster.com | HTML (when `email` in DELIVERY_METHOD) |
 | Archive | `summaries/daily-summary-YYYY-MM-DD.md` | Markdown (always) |
+| Weekly / monthly | `rollups/weekly-summary-YYYY-MM-DD.md`, `rollups/monthly-summary-YYYY-MM.md` + email | HTML (Sundays, month ends) |
 | Slack | Slack channel | Block Kit message (when `slack` in DELIVERY_METHOD) |
 | Discord | Discord channel | Rich embed (when `discord` in DELIVERY_METHOD) |
 | Logs | GitHub Actions run logs | Plaintext |
@@ -207,6 +217,8 @@ Based on `DELIVERY_METHOD` variable (comma-separated list, e.g. `email,slack`):
 | Script | Purpose |
 |--------|---------|
 | `.github/scripts/generate_summary.py` | Main summary generator + delivery routing (Layer 3) |
+| `.github/scripts/rollup_summary.py` | Weekly and monthly summaries from the daily archive (Layer 3) |
+| `.github/workflows/rollup-summary.yml` | Build a weekly or monthly summary by hand |
 | `.github/scripts/webhook_client.py` | Slack + Discord webhook delivery (Layer 3) |
 | `.github/workflows/daily-summary.yml` | Workflow orchestration |
 | `docs/CAPABILITIES.md` | Plain-English list of every feature. **Update it in the same commit as any feature you add, change or remove** (status: live / built, off / built, waiting / planned). `execution/test_capabilities.py` fails if a setting or workflow the code uses is missing from it. |

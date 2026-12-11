@@ -160,3 +160,68 @@ jobs:
             "${UPTIME_KUMA_PUSH_URL}?status=up&msg=daily-summary-${{ steps.summary.outputs.local_date }}" \
             && echo "Heartbeat ping sent." \
             || echo "Heartbeat ping failed (non-fatal — Kuma unreachable, not the email)."
+
+      # Weekly and monthly summaries (v2.3.0). They run here, AFTER the daily
+      # email, commit and heartbeat, for three reasons: no extra scheduled
+      # starts (each start bills an Actions minute, see v2.2.0); tonight's
+      # daily file is already on disk, so the week includes its last day; and
+      # a problem in this step can never stop or delay the daily email.
+      # A Sunday adds the weekly summary (Mon-Sun); the last day of a month
+      # adds the monthly one. Most nights the script prints "nothing due" and
+      # exits in under a second. It runs on quiet no-commit days too, because
+      # should_run is true then even though has_summary is false.
+      - name: Weekly / monthly summary (Sundays and month ends)
+        id: rollup
+        if: success() && steps.summary.outputs.should_run == 'true'
+        env:
+          PAT_GITHUB: ${{ secrets.PAT_GITHUB }}
+          EMAIL_TIMEZONE: ${{ vars.EMAIL_TIMEZONE }}
+          DELIVERY_METHOD: ${{ vars.DELIVERY_METHOD }}
+          WEEKLY_SUMMARY: ${{ vars.WEEKLY_SUMMARY }}
+          MONTHLY_SUMMARY: ${{ vars.MONTHLY_SUMMARY }}
+          ROLLUP_PERIOD: auto
+          ROLLUP_END_DATE: ${{ steps.summary.outputs.local_date }}
+        run: python .github/scripts/rollup_summary.py
+
+      - name: Commit weekly / monthly summary
+        if: success() && steps.rollup.outputs.wrote == 'true'
+        run: |
+          git config user.name "Daily Summary Bot"
+          git config user.email "daily-summary@users.noreply.github.com"
+          git add rollups/
+          git diff --cached --quiet || git commit -m "Add weekly/monthly summary ending ${{ steps.summary.outputs.local_date }}"
+          git push
+
+      - name: Send weekly email
+        if: >-
+          success() &&
+          steps.rollup.outputs.weekly_file != '' &&
+          steps.rollup.outputs.send_email == 'true'
+        uses: dawidd6/action-send-mail@v3
+        with:
+          server_address: smtp.gmail.com
+          server_port: 465
+          secure: true
+          username: ${{ secrets.EMAIL_USERNAME }}
+          password: ${{ secrets.EMAIL_PASSWORD }}
+          subject: ${{ steps.rollup.outputs.weekly_subject }}
+          to: kerry@zero2webmaster.com
+          from: ${{ secrets.EMAIL_USERNAME }}
+          html_body: file://${{ steps.rollup.outputs.weekly_file }}
+
+      - name: Send monthly email
+        if: >-
+          success() &&
+          steps.rollup.outputs.monthly_file != '' &&
+          steps.rollup.outputs.send_email == 'true'
+        uses: dawidd6/action-send-mail@v3
+        with:
+          server_address: smtp.gmail.com
+          server_port: 465
+          secure: true
+          username: ${{ secrets.EMAIL_USERNAME }}
+          password: ${{ secrets.EMAIL_PASSWORD }}
+          subject: ${{ steps.rollup.outputs.monthly_subject }}
+          to: kerry@zero2webmaster.com
+          from: ${{ secrets.EMAIL_USERNAME }}
+          html_body: file://${{ steps.rollup.outputs.monthly_file }}

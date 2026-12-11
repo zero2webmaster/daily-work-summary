@@ -2,6 +2,20 @@
 
 All notable changes to this project will be documented in this file.
 
+## [2.3.0] - 2026-12-10
+
+### Added
+- **Weekly and monthly summary emails.** Kerry asked on 2026-12-10: how many repos got commits, how many commits in total, how many skills were updated and created, and every repo with a commit, most commits first; weekly on Sunday night, monthly on the last day of the month. New `.github/scripts/rollup_summary.py`.
+  - **Runs inside the nightly job, after the daily email and heartbeat**, not on its own schedule: no extra scheduled starts (each bills an Actions minute, see v2.2.0), that night's daily file is already saved, and a problem here cannot stop the daily email. Most nights it prints "nothing due".
+  - **Adds up the daily archive** (`summaries/`), so the week always agrees with the seven emails, with no GitHub or AI calls. Each daily file's own headline total checks the parse; all 251 headlined files in the archive parse exactly. A day that does not add up is flagged in the email.
+  - **Skills from the Skill Vault stats file** (`skill_created_on`, `skill_last_touch`): new skills are named, and a skill edited on several days counts once as improved.
+  - Saved in `rollups/` (not `summaries/`, which the command center lists). Never built or sent twice for the same period.
+  - Settings: `WEEKLY_SUMMARY` / `MONTHLY_SUMMARY` set to `false` turn either off. Emails follow `DELIVERY_METHOD` like the daily one.
+- **"Weekly and Monthly Summary" workflow** for building either summary by hand (preview, catch-up, rebuild); emails only when asked.
+
+### Tests
+- New `execution/test_period_summary.py` (50 checks): due nights (Sunday, month end, both, leap day), windows, subjects across New Year, parsing against every real archive file, skill counting, ordering, no double send, workflow wiring. `test_capabilities.py` failed on the five new settings and workflow until `docs/CAPABILITIES.md` listed them. 12/12 suites pass.
+
 ## [2.2.1] - 2026-12-10
 
 ### Verified (no code change)

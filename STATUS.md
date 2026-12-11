@@ -1,6 +1,6 @@
 # Daily Work Summary - Project Status
 
-**Last Updated:** 2026-12-10 (v2.2.1)
+**Last Updated:** 2026-12-10 (v2.3.0)
 
 ---
 
@@ -64,6 +64,10 @@ None currently.
 **Date:** 2026-10-31 (v1.15.1)
 **Rationale:** Kerry approved a Cloudflare Worker trigger on 2026-10-15 to fix late delivery. From Oct 17 the email arrived 23:16–23:31 ET every night (14 nights), so the problem it was approved for no longer exists. A new token and a second platform are a standing cost; it stays designed in ROADMAP and is re-opened if delivery drifts past ~00:30 ET again. The extra slot crons are now load-bearing and are guarded by `test_workflow.py`.
 
+### Decision: Weekly/monthly summaries run inside the nightly job, from the archive
+**Date:** 2026-12-10 (v2.3.0)
+**Rationale:** Kerry asked for a Sunday-night weekly and a last-day-of-month monthly. A separate cron would add billed starts, cannot express "last day of the month", and could run before that night's daily file exists. Reading `summaries/` keeps the totals identical to the daily emails at zero API/AI cost; each file's headline total checks the parse. Skills use the Vault's per-skill dates so a skill edited on several days counts once.
+
 ### Decision: Comma-separated DELIVERY_METHOD for Slack/Discord
 **Date:** 2026-03-11
 **Rationale:** Allows any combination of channels without combinatorial explosion of named values (e.g. `email,slack,discord`). The `both` alias is preserved for backward compat. Unknown values are warned-and-dropped rather than erroring, so adding new methods in future is non-breaking.
@@ -72,6 +76,7 @@ None currently.
 
 ## ✅ Next Actions
 
+000. **Watch the first weekly (Sun 2026-12-13) and monthly (Thu 2026-12-31) emails** arrive after the daily one. Run logs: https://github.com/zero2webmaster/daily-work-summary/actions/workflows/daily-summary.yml
 00. ✅ **v2.2.0 confirmed (2026-12-10):** Nov 25 – Dec 9 sent 23:20–23:26 ET; 3 runs a day in December (5 in November, by design).
 
 0. ✅ **v2.1.0 confirmed (2026-11-16):** the Nov 8 email counted 90 commits across 19 repos, and every night Nov 8–15 has a summary with no bot commits.
@@ -93,6 +98,12 @@ None currently.
 ---
 
 ## 📊 Recent Updates
+
+### Session: 2026-12-10 (cont.) - Weekly and monthly summaries (v2.3.0), on Kerry's Mac
+
+- **Kerry asked for it:** weekly on Sunday night, monthly on the last day of the month: repos with commits, total commits, skills created and improved, every repo ranked by commits. Built as `rollup_summary.py`, run at the end of the nightly job; manual "Weekly and Monthly Summary" workflow for previews.
+- **Verified:** 12/12 suites, new `test_period_summary.py` 50/50; the parser matches all 251 headlined archive files exactly. `test_capabilities.py` caught the unlisted settings until the list was updated.
+- **Token:** Kerry set `PAT_GITHUB`'s expiry to 2027-12-10. Checked with a live manual run (see the session recap for the outcome).
 
 ### Session: 2026-12-10 - Bulletin check + roadmap watch items closed (v2.2.1), on Kerry's Mac
 
