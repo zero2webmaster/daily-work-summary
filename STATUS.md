@@ -6,7 +6,7 @@
 
 ## 🚧 Blockers
 
-- **`PAT_GITHUB` secret is dead (401 Bad credentials, 2026-12-10 ~20:15 ET).** Kerry changed the "Daily Work Summary" token's expiry to 2027-12-10, which regenerates its value; the repo secret still holds the old one (last set 2026-03-11). Until it's updated at https://github.com/zero2webmaster/daily-work-summary/settings/secrets/actions/PAT_GITHUB the nightly email fails. After: rerun "Weekly and Monthly Summary" with force for 2026-12-06 and November so the saved files get their Skill Vault line.
+None currently. (`PAT_GITHUB` replaced by Kerry 2026-12-11 02:20 UTC, new token expires 2027-12-10; live runs authenticate.)
 
 ---
 
@@ -103,7 +103,7 @@
 
 - **Kerry asked for it:** weekly on Sunday night, monthly on the last day of the month: repos with commits, total commits, skills created and improved, every repo ranked by commits. Built as `rollup_summary.py`, run at the end of the nightly job; manual "Weekly and Monthly Summary" workflow for previews.
 - **Verified:** 12/12 suites, new `test_period_summary.py` 50/50; the parser matches all 251 headlined archive files exactly. `test_capabilities.py` caught the unlisted settings until the list was updated.
-- **Token:** the live preview runs got 401 from GitHub: the regenerated token never went into the repo secret. See Blockers. The previews still sent (repo list from the archive) but without the skill line.
+- **Token:** the live preview runs got 401 from GitHub: the regenerated token never went into the repo secret. Kerry updated the secret; previews rebuilt and resent with the skill line (week: 4 new, at least 23 improved; November: 20 new, at least 166 improved).
 
 ### Session: 2026-12-10 - Bulletin check + roadmap watch items closed (v2.2.1), on Kerry's Mac
 
