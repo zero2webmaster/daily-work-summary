@@ -266,8 +266,8 @@ git ls-files 'execution/test_*.py' | wc -l   # 6
 
 ---
 
-## Phase: Send-Time Consistency 🔄
-**Status:** Shipped 2026-09-28 (v1.13.1) — effect being measured
+## Phase: Send-Time Consistency ✅
+**Status:** Closed 2026-12-10. Shipped 2026-09-28 (v1.13.1); delivery has been 23:15–23:31 ET every night since Oct 17
 
 Kerry asked on 2026-09-17 why the send time varies so much. Measured: the "hourly" cron fires ~5–6×/day, 3–5h apart, so sends ranged 23:14–05:28 ET over the prior month.
 
@@ -276,7 +276,7 @@ Kerry asked on 2026-09-17 why the send time varies so much. Measured: the "hourl
 - [x] Add slot-targeted cron `'10,25,40 3,4 * * *'` (23:10/23:25/23:40 ET, EDT + EST)
 - [x] Add a `concurrency` group so close runs cannot double-send
 - [x] Clock-frozen guard tests for the new entries in both summer and winter time
-- [ ] **Measure (~2026-10-12):** compare two weeks of archive commit times against the 23:14–05:28 baseline. If no better, the next step is an external precise trigger (e.g. a Cloudflare Worker cron calling `workflow_dispatch`), which needs Kerry's go-ahead plus a guard change, because dispatch runs currently bypass the guard and the idempotency check
+- [x] **Measured 2026-10-12 (worse at first), then 2026-10-31 and 2026-12-10 (on time since Oct 17):** compare two weeks of archive commit times against the 23:14–05:28 baseline. If no better, the next step is an external precise trigger (e.g. a Cloudflare Worker cron calling `workflow_dispatch`), which needs Kerry's go-ahead plus a guard change, because dispatch runs currently bypass the guard and the idempotency check
 
 **Verification:**
 ```bash
@@ -422,7 +422,7 @@ python3 execution/test_capabilities.py    # 89/89
 - [x] Dropped the hourly `5 * * * *` line and the 23:40 slot; split the 23:10/23:25 slot by month so it is right in EDT and EST; added a `40 5 * * *` UTC safety run
 - [x] `test_workflow.py` walks every night of 2027; canary: old workflow and two planted DST mistakes all fail
 - [x] Merged to `main` at Kerry's yes (phone, 2026-11-25)
-- [ ] **Watch (next session):** Nov 25 onward still sends ~23:15 ET, and the Actions run count is ~3/day. If a night is missed, the Uptime Kuma heartbeat alerts; the next step would then be the Worker timer below (which also takes this to exactly 1 start a day)
+- [x] **Watched, confirmed 2026-12-10:** Nov 25 – Dec 9 sent 23:20–23:26 ET; December runs exactly 3/day (November 5/day by design); 0 failures in 198 runs since Nov 1. Original item: Nov 25 onward still sends ~23:15 ET, and the Actions run count is ~3/day. If a night is missed, the Uptime Kuma heartbeat alerts; the next step would then be the Worker timer below (which also takes this to exactly 1 start a day)
 
 **Verification:**
 ```bash
@@ -443,4 +443,4 @@ python3 execution/test_workflow.py        # 11/11
 
 ---
 
-*Last Updated: 2026-11-25 (v2.2.0)*
+*Last Updated: 2026-12-10 (v2.2.1)*

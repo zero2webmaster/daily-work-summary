@@ -1,6 +1,6 @@
 # Daily Work Summary - Project Status
 
-**Last Updated:** 2026-11-25 (v2.2.0)
+**Last Updated:** 2026-12-10 (v2.2.1)
 
 ---
 
@@ -72,12 +72,12 @@ None currently.
 
 ## ✅ Next Actions
 
-00. **Confirm v2.2.0 (after 2026-11-26):** the Nov 25 and later emails still arrive ~23:15 ET and the Actions tab shows ~3 `Daily Work Summary` runs a day, not ~30.
+00. ✅ **v2.2.0 confirmed (2026-12-10):** Nov 25 – Dec 9 sent 23:20–23:26 ET; 3 runs a day in December (5 in November, by design).
 
 0. ✅ **v2.1.0 confirmed (2026-11-16):** the Nov 8 email counted 90 commits across 19 repos, and every night Nov 8–15 has a summary with no bot commits.
 0b. **Keep `docs/CAPABILITIES.md` current** in the same commit as any feature change; `test_capabilities.py` enforces it.
 
-1. **Confirm v1.15.1 (after 2026-11-01).** No "Commit summary to repo" failure in the nightly runs; the second run near 23:15 ET should log "already exists … skipping". Note: DST ends Nov 1, so the slot shifts to the 04:xx UTC cron entries — check the Nov 1 and Nov 2 send times too.
+1. ✅ **v1.15.1 confirmed (2026-12-10):** 0 failed runs out of 198 since Nov 1; Nov 1 and Nov 2 sent at 23:17 ET after the clock change.
 2. ✅ **Airtable fully retired (2026-10-31):** `AIRTABLE_*` secrets and variables deleted from the repo; Kerry deleted the Airtable token and renamed the base "Daily Work Summary - DEPRECATED" (nothing reads it).
 3. **Session-metrics hook: ON HOLD.** Kerry turned the global Stop hook off on 2026-09-23 and asked that it not be re-added without asking him.
 4. **Kerry's call — realign the misdated June archive** (2026-06-18 → 06-30, 13 files). He chose July-only on 2026-07-31; re-open only if he asks.
@@ -93,6 +93,12 @@ None currently.
 ---
 
 ## 📊 Recent Updates
+
+### Session: 2026-12-10 - Bulletin check + roadmap watch items closed (v2.2.1), on Kerry's Mac
+
+- **Bulletin:** no open incidents, Kerry's inbox fully answered. `videomigrator-dashboard`'s FYI (check the GitHub token after Kerry's Dec 7 token clean-up) handled: `PAT_GITHUB` last set 2026-03-11, and the Dec 8–9 emails include private repos (22–23 repos), so it still works.
+- **Confirmed v2.2.0 and v1.15.1** from the archive and run history (see Next Actions 00 and 1). Closed the Send-Time Consistency phase in ROADMAP.
+- **Pushed the missing v2.1.0, v2.1.1 and v2.2.0 tags.** No code changed; 11/11 suites pass.
 
 ### Session: 2026-11-25 - 30 runs a day → 3 (v2.2.0), from Kerry's phone
 
@@ -112,14 +118,14 @@ None currently.
 - **Kerry chose (phone, multiple choice):** merge to `main` and backfill Nov 7, archive only.
 - **Verified:** 10/10 suites, new `test_cloud_commits.py` 17/17; CI green on the PR. **Canary:** Nov 7 backfill went 17 commits/10 repos → 57/11 (commerce-engine 2 → 29, command center 0 → 6), no bot commits.
 
+---
+
+## Session Archive
+
 ### Session: 2026-10-31 (cont.) - Airtable retired (v2.0.0)
 
 - Kerry said yes: `DELIVERY_METHOD` set to `email`; Airtable client, setup script and workflow, delivery code and env vars removed. Backfill now uses `DELIVERY_METHOD=none`. Leftover `airtable`/`both` values still send the email (`test_delivery.py`, 10 checks). 9/9 suites.
 - Deleted this session's two temporary git worktrees at Kerry's request (both clean and pushed first).
-
----
-
-## Session Archive
 
 ### Session: 2026-10-31 - Nightly push failure fixed; outside timer shelved (v1.15.1)
 
@@ -136,14 +142,6 @@ None currently.
 - **Oct 1 portfolio stats confirmed:** `loc_method: "code-only"`; total code 2,169,168 → 1,550,714 (−29%); 290,569 data lines; contact-registry 163k → 37k code + 123k data.
 - **Verified:** 7/7 suites (`test_bullets` 35 new checks, built on the real Oct 7–9 replies); `VERSION` lookup checked live on two repos.
 
-### Session: 2026-09-30 - Portfolio stats count code as code (v1.14.0)
-
-- **Answered `z2w-agent-command-center`'s 2026-09-30 question** (Kerry had asked why `contact-registry` showed the most code). 116k of its 163k "lines" were one Airtable JSON dump; about 30% of the portfolio total was data and lockfiles.
-- **Changed the counting:** lockfiles and Drizzle `NNNN_snapshot.json` are skipped; JSON/YAML/CSV/XML/SVG move from `loc` to a new `data_lines` field. Takes effect with the 2026-10-01 run.
-- **Kept schema `portfolio-stats/v1`** after reading the command center's parser, which rejects any other version. Added `loc_method: "code-only"` and `total_data_lines` instead.
-- **Verified:** 6/6 suites, `test_portfolio_stats` 21 → 48 checks; one real `cloc` run on a scratch fixture confirmed the filter and the split.
-- **Bulletin:** shared clone had another session's uncommitted edits, so this session read and wrote through a separate worktree instead of pulling over them.
-
-*(Earlier sessions — the v1.13.1 send-time + bulletin triage (2026-09-28), the v1.13.0 digest-density + tracked-tests build (2026-08-15), the v1.11.0 date fix (2026-07-31), the v1.10.0 messages-sent metric (2026-06-19), the v1.9.0 portfolio-stats job and v1.8.0 Skill Vault tally (2026-06-18), the v1.5.2→1.7.0 outage-fix + dead-man's-switch + backfill (2026-06-18), and the v1.0.0 / v1.3.0 / v1.4.0 builds (2026-03-11) — trimmed per the STATUS 3-4-session rule; full history in [CHANGELOG.md](CHANGELOG.md) and [ROADMAP.md](ROADMAP.md).)*
+*(Earlier sessions — the v1.14.0 portfolio-stats code-only counting (2026-09-30), the v1.13.1 send-time + bulletin triage (2026-09-28), the v1.13.0 digest-density + tracked-tests build (2026-08-15), the v1.11.0 date fix (2026-07-31), the v1.10.0 messages-sent metric (2026-06-19), the v1.9.0 portfolio-stats job and v1.8.0 Skill Vault tally (2026-06-18), the v1.5.2→1.7.0 outage-fix + dead-man's-switch + backfill (2026-06-18), and the v1.0.0 / v1.3.0 / v1.4.0 builds (2026-03-11) — trimmed per the STATUS 3-4-session rule; full history in [CHANGELOG.md](CHANGELOG.md) and [ROADMAP.md](ROADMAP.md).)*
 
 ---

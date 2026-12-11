@@ -2,6 +2,14 @@
 
 All notable changes to this project will be documented in this file.
 
+## [2.2.1] - 2026-12-10
+
+### Verified (no code change)
+- **v2.2.0 confirmed in production.** Every email Nov 25 to Dec 9 went out 23:20-23:26 ET. December runs are exactly 3 a day; November ran 5 a day, as designed for the month the clocks change. 198 `Daily Work Summary` runs since Nov 1, none failed, so the v1.15.1 push fix also holds, including across the Nov 1 clock change (23:17 ET on Nov 1 and Nov 2).
+- **GitHub token still works after Kerry's 2026-12-07 token clean-up** (asked by `videomigrator-dashboard` on the bulletin). `PAT_GITHUB` was last set 2026-03-11, and the Dec 8 and Dec 9 emails include private repos (22 and 23 repos).
+- The v2.1.0, v2.1.1 and v2.2.0 git tags, which cloud sessions could not push, are now on GitHub.
+- ROADMAP: the Send-Time Consistency phase and the v2.2.0 watch item are closed.
+
 ## [2.2.0] - 2026-11-25
 
 ### Changed

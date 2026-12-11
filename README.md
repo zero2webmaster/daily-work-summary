@@ -1,6 +1,6 @@
 # Daily Work Summary
 
-**Version:** 2.2.0
+**Version:** 2.2.1
 
 Automated daily email summaries of your GitHub development work across all repositories. Runs via GitHub Actions — no server required.
 
@@ -474,4 +474,4 @@ Contributions welcome. Open an issue or PR at [github.com/zero2webmaster/daily-w
 
 *Created by [Dr. Kerry Kriger](https://zero2webmaster.com/kerry-kriger) · [Zero2Webmaster](https://zero2webmaster.com/)*
 
-*Version: 2.2.0 | Last Updated: 2026-11-25*
+*Version: 2.2.1 | Last Updated: 2026-12-10*
